@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="vi">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>
+   Make ur cốt xinh hơn!
+  </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;800;900&display=swap&subset=vietnamese" rel="stylesheet">
+  <style>
+   :root {
+      --bg: #0d1117;
+      --bg-2: #131a22;
+      --panel: #161b22;
+      --panel-2: #1d2632;
+      --panel-3: #202a36;
+      --gutter: #0f141b;
+      --line: #d7e2f1;
+      --blue: #1f8fff;
+      --blue-hover: #46a2ff;
+      --green: #24c287;
+      --green-hover: #33d396;
+      --orange: #ff9d2f;
+      --red: #ff5d73;
+      --yellow: #ffd54a;
+      --white: #ffffff;
+      --text: #eef5ff;
+      --muted: rgba(255,255,255,0.72);
+      --border: rgba(255,255,255,0.1);
+      --shadow: 0 18px 40px rgba(0,0,0,0.28);
+      --shadow-soft: 0 10px 25px rgba(0,0,0,0.18);
+      --radius: 20px;
+      --editor-font-size: 16px;
+      --editor-line-height: 28px;
+      --result-visible-count: 5;
+      --result-gap: 8px;
+      --result-item-min-height: 96px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, #172233 0%, #0e141c 38%, #0b0f15 100%);
+      color: var(--text);
+    }
+
+    body {
+      height: 100vh;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .page {
+      width: min(1840px, calc(100vw - 40px));
+      height: calc(100vh - 40px);
+      min-height: 0;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 10px 6px 4px;
+    }
+
+    .brand-left {
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 2.5vw, 48px);
+      line-height: 1.05;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .hint {
+      margin-top: 8px;
+      color: rgba(255,255,255,0.72);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .fb {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff, #dfefff);
+      color: #0d1117;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 48px;
+      text-decoration: none;
+      line-height: 1;
+      box-shadow: var(--shadow);
+      user-select: none;
+      flex: 0 0 auto;
+    }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 18px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .editor-shell,
+    .toolbar,
+    .search-results {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(8px);
+    }
+
+    .editor-shell {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .editor-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .editor-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .editor-topmeta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .editor-topactions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: nowrap;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: 2px;
+    }
+
+    /* Biến thể gọn cho nhóm nút ở thanh trên (Dán / Triển! / Copy + Size chữ) */
+    .editor-topactions .font-control {
+      padding: 6px 10px;
+      border-radius: 14px;
+    }
+
+    .editor-topactions .font-size-select {
+      min-width: 84px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 14px;
+      padding: 0 8px;
+    }
+
+    .editor-topactions .action {
+      width: auto;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 16px;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .editor-topactions .action .icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      flex: 0 0 34px;
+    }
+
+    .editor-topactions .action .text-wrap {
+      gap: 0;
+    }
+
+    .editor-topactions .action .label {
+      font-size: 15px;
+    }
+
+    .editor-topactions .action .sub {
+      display: none;
+    }
+
+    /* Ẩn thanh cuộn ngang nếu có (vẫn cuộn được) */
+    .editor-topactions::-webkit-scrollbar {
+      height: 0;
+    }
+    .editor-topactions {
+      scrollbar-width: none;
+    }
+
+    .font-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .font-control label {
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.82);
+      white-space: nowrap;
+    }
+
+    .font-size-select {
+      min-width: 96px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(121, 179, 255, 0.35);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      padding: 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+      font-family: Arial, Helvetica, sans-serif;
+      cursor: pointer;
+    }
+
+    .font-size-select option {
+      color: #111;
+    }
+
+    .editor-wrap {
+      flex: 1;
+      min-height: 0;
+      height: auto;
+      display: grid;
+      grid-template-columns: 68px minmax(0, 1fr);
+      overflow: hidden;
+    }
+
+    .line-numbers {
+      background: linear-gradient(180deg, #0f141b, #141c25);
+      border-right: 1px solid rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.72);
+      padding: 16px 8px 16px 10px;
+      overflow: hidden;
+      text-align: right;
+      user-select: none;
+      font-size: var(--editor-font-size);
+      line-height: var(--editor-line-height);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .line-numbers span {
+      display: block;
+      height: var(--editor-line-height);
+      padding-right: 8px;
+    }
+
+    .editor-pane {
+      position: relative;
+      overflow: auto;
+      overscroll-behavior: contain;
+      background: linear-gradient(180deg, #121922, #171f29);
+    }
+
+    .code-layer,
+    .code-input {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      padding: 16px 20px 20px 22px;
+      border: 0;
+      outline: none;
+      font-size: var(--editor-font-size);
+      line-height: var(--editor-line-height);
+      white-space: pre;
+      tab-size: 2;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .code-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      color: var(--line);
+      overflow: hidden;
+      background: transparent;
+      z-index: 1;
+    }
+
+    .code-input {
+      position: absolute;
+      inset: 0;
+      resize: none;
+      background: transparent;
+      color: transparent;
+      caret-color: #ffffff;
+      overflow: auto;
+      overscroll-behavior: contain;
+      z-index: 2;
+    }
+
+    .code-input::selection {
+      background: rgba(255, 213, 74, 0.88);
+      color: #111111;
+    }
+
+    .code-input::placeholder {
+      color: rgba(255,255,255,0.45);
+      font-style: italic;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 15px;
+    }
+
+    .plain { color: #d4d4d4; }
+    .token-keyword { color: #569cd6; font-weight: 700; }
+    .token-control { color: #c586c0; font-weight: 700; }
+    .token-string { color: #ce9178; }
+    .token-number { color: #b5cea8; }
+    .token-comment { color: #6a9955; font-style: italic; }
+    .token-tag { color: #569cd6; }
+    .token-attr { color: #9cdcfe; }
+    .token-operator { color: #d4d4d4; }
+    .token-bracket { color: #ffd700; }
+    .token-function { color: #dcdcaa; }
+    .token-type { color: #4ec9b0; }
+    .token-property { color: #9cdcfe; }
+    .token-boolean { color: #569cd6; font-weight: 700; }
+    .token-selector { color: #d7ba7d; }
+    .token-regex { color: #d16969; }
+    .token-important { color: #c586c0; font-weight: 700; }
+    .token-decorator { color: #ffd700; }
+    .token-variable { color: #c8c8c8; }
+
+    .code-layer .match-highlight {
+      background: rgba(255, 221, 87, 0.94);
+      color: #111111;
+      border-radius: 5px;
+      padding: 0 2px;
+      box-shadow: 0 0 0 1px rgba(255, 221, 87, 0.22);
+    }
+
+    .statusbar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      padding: 14px 16px 16px;
+      border-top: 1px solid var(--border);
+      background: rgba(255,255,255,0.025);
+    }
+
+    .pill {
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,0.09);
+      background: rgba(255,255,255,0.04);
+      border-radius: 14px;
+      font-size: 14px;
+      color: rgba(255,255,255,0.78);
+    }
+
+    .pill strong {
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .toolbar {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .action-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .action,
+    .search-btn {
+      width: 100%;
+      border: 0;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+      box-shadow: var(--shadow-soft);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .action:hover,
+    .search-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .action {
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 21px;
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .action .icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: inline-grid;
+      place-items: center;
+      background: rgba(255,255,255,0.12);
+      flex: 0 0 48px;
+    }
+
+    .action .text-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .action .label {
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .action .sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.84);
+      line-height: 1.3;
+    }
+
+    .action-paste {
+      background: linear-gradient(135deg, #1e90ff, #0078ff);
+    }
+
+    .action-format {
+      background: linear-gradient(135deg, #20c997, #10b981);
+    }
+
+    .action-copy {
+      background: linear-gradient(135deg, #ff9f43, #ff7b29);
+    }
+
+    .action-clear {
+      background: linear-gradient(135deg, #ff6ec7, #ff3f9d);
+    }
+
+    .search-box {
+      display: grid;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 56px;
+      border: 1px solid rgba(121, 179, 255, 0.4);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      padding: 0 16px;
+      font-size: 18px;
+      outline: none;
+      border-radius: 14px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .search-box input::placeholder {
+      color: rgba(255,255,255,0.56);
+      font-style: italic;
+      font-size: 15px;
+    }
+
+    .search-btn {
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6a7bff, #4e5fff);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 14px 16px;
+    }
+
+    .search-results {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      flex: 1;
+      max-height: 100%;
+      overflow: hidden;
+    }
+
+    .search-results-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .results-list {
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: grid;
+      gap: var(--result-gap);
+      padding-right: 4px;
+      flex: 0 0 auto;
+      max-height: calc((var(--result-item-min-height) * var(--result-visible-count)) + (var(--result-gap) * (var(--result-visible-count) - 1)));
+      align-content: start;
+    }
+
+    .result-item {
+      min-height: var(--result-item-min-height);
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .result-item:hover {
+      background: rgba(255,255,255,0.08);
+      transform: translateY(-1px);
+    }
+
+    .result-item.active {
+      border-color: rgba(121, 179, 255, 0.62);
+      background: rgba(71, 121, 255, 0.16);
+      box-shadow: 0 0 0 1px rgba(121, 179, 255, 0.22) inset;
+    }
+
+    .search-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .search-position {
+      min-width: 60px;
+      text-align: center;
+      font-size: 13px;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .nav-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, opacity 0.16s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.12);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .result-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255,255,255,0.62);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .result-line {
+      color: #87c5ff;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .result-snippet {
+      color: rgba(255,255,255,0.84);
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+
+    .match-highlight {
+      background: rgba(255, 213, 74, 0.32);
+      color: #fff7c8;
+      border-radius: 5px;
+      padding: 0 2px;
+      box-shadow: inset 0 0 0 1px rgba(255, 213, 74, 0.16);
+    }
+
+    .result-item.active .match-highlight {
+      background: rgba(255, 213, 74, 0.9);
+      color: #181818;
+      box-shadow: none;
+    }
+
+    .empty-state {
+      color: rgba(255,255,255,0.52);
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 8px 2px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: rgba(8, 13, 18, 0.95);
+      color: #fff;
+      border-left: 4px solid var(--green);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      font-size: 15px;
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: 380px;
+      z-index: 30;
+      border-radius: 12px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+
+    .vi-roboto-bold {
+      font-family: "Roboto", Arial, Helvetica, sans-serif !important;
+      font-weight: 700 !important;
+      font-style: normal;
+      letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    @media (max-width: 1380px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .toolbar {
+        order: 2;
+      }
+
+      .statusbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 12px;
+      }
+
+      .page {
+        width: min(100%, calc(100vw - 24px));
+        height: calc(100vh - 24px);
+        min-height: 0;
+      }
+
+      .brand-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .editor-wrap {
+        grid-template-columns: 54px minmax(0, 1fr);
+        height: auto;
+        min-height: 0;
+      }
+
+      .code-layer,
+      .code-input,
+      .line-numbers {
+        font-size: var(--editor-font-size);
+        line-height: var(--editor-line-height);
+      }
+
+      .line-numbers span {
+        height: var(--editor-line-height);
+      }
+
+      .statusbar {
+        grid-template-columns: 1fr;
+      }
+
+      /* Mobile: cho phép xuống dòng để dễ bấm, tránh tràn ngang */
+      .editor-topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .editor-topactions {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        overflow-x: visible;
+      }
+    }
+  </style>
+ </head>
+ <body>
+  <div class="page">
+   <div class="brand-row">
+    <div class="brand-left">
+     <h1 class="vi-roboto-bold">
+      Make ur cốt xinh hơn!
+     </h1>
+     <div class="hint">
+      Giúp cột sống tốt đẹp hơn! An toàn - Nhanh chóng - Tiện lợi
+     </div>
+    </div>
+    <a aria-label="Facebook" class="fb" href="#">
+     f
+    </a>
+   </div>
+   <div class="layout">
+    <section class="editor-shell">
+     <div class="editor-topbar">
+      <div class="editor-title">
+       Bảng Code
+      </div>
+      <div class="editor-topactions">
+       <div class="font-control">
+        <label for="fontSizeSelect">
+         Cỡ chữ
+        </label>
+        <select aria-label="Chọn cỡ chữ" class="font-size-select" id="fontSizeSelect">
+         <option value="8">
+          8
+         </option>
+         <option value="9">
+          9
+         </option>
+         <option value="10">
+          10
+         </option>
+         <option value="11">
+          11
+         </option>
+         <option value="12">
+          12
+         </option>
+         <option value="14">
+          14
+         </option>
+         <option selected="" value="16">
+          16
+         </option>
+         <option value="18">
+          18
+         </option>
+         <option value="20">
+          20
+         </option>
+         <option value="22">
+          22
+         </option>
+         <option value="24">
+          24
+         </option>
+         <option value="26">
+          26
+         </option>
+         <option value="28">
+          28
+         </option>
+         <option value="36">
+          36
+         </option>
+         <option value="48">
+          48
+         </option>
+         <option value="72">
+          72
+         </option>
+        </select>
+       </div>
+       <button class="action action-paste" id="pasteBtn" type="button">
+        <span aria-hidden="true" class="icon">
+         <svg fill="none" height="30" viewbox="0 0 64 64" width="30">
+          <rect height="34" rx="3" stroke="#ffffff" stroke-width="4" width="26" x="18" y="7">
+          </rect>
+          <rect fill="#ffffff" height="10" rx="2" width="14" x="24" y="1">
+          </rect>
+          <rect height="34" rx="3" stroke="#cfe6ff" stroke-width="4" width="26" x="8" y="20">
+          </rect>
+         </svg>
+        </span>
+        <span class="text-wrap">
+         <span class="label vi-roboto-bold">
+          Dán
+         </span>
+         <span class="sub">
+          Chỉ dán nội dung từ clipboard
+         </span>
+        </span>
+       </button>
+       <button class="action action-format" id="formatBtn" type="button">
+        <span aria-hidden="true" class="icon">
+         <svg fill="none" height="30" viewbox="0 0 64 64" width="30">
+          <path d="M12 18h40" stroke="#ffffff" stroke-linecap="round" stroke-width="5">
+          </path>
+          <path d="M12 32h26" stroke="#d8fff0" stroke-linecap="round" stroke-width="5">
+          </path>
+          <path d="M12 46h34" stroke="#ffffff" stroke-linecap="round" stroke-width="5">
+          </path>
+          <path d="M48 28l6 4-6 4" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+          </path>
+         </svg>
+        </span>
+        <span class="text-wrap">
+         <span class="label vi-roboto-bold">
+          Triển
+         </span>
+         <span class="sub">
+          Làm đẹp và căn lại code
+         </span>
+        </span>
+       </button>
+       <button class="action action-clear" id="clearBtn" type="button">
+        <span aria-hidden="true" class="icon">
+         <svg fill="none" height="30" viewbox="0 0 64 64" width="30">
+          <path d="M18 18h28" stroke="#ffffff" stroke-linecap="round" stroke-width="4">
+          </path>
+          <path d="M24 18V13c0-2.2 1.8-4 4-4h8c2.2 0 4 1.8 4 4v5" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+          </path>
+          <path d="M22 24l2 25c.2 2.8 2.5 5 5.3 5h5.4c2.8 0 5.1-2.2 5.3-5l2-25" stroke="#ffe6f6" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+          </path>
+          <path d="M28 30v16M36 30v16" stroke="#ffffff" stroke-linecap="round" stroke-width="4">
+          </path>
+         </svg>
+        </span>
+        <span class="text-wrap">
+         <span class="label vi-roboto-bold">
+          Clear
+         </span>
+         <span class="sub">
+          Xóa sạch code trong board
+         </span>
+        </span>
+       </button>
+       <button class="action action-copy" id="copyBtn" type="button">
+        <span aria-hidden="true" class="icon">
+         <svg fill="none" height="30" viewbox="0 0 64 64" width="30">
+          <rect height="38" rx="4" stroke="#ffffff" stroke-width="4" width="28" x="16" y="11">
+          </rect>
+          <rect height="38" rx="4" stroke="#fff3d2" stroke-width="4" width="28" x="25" y="3">
+          </rect>
+         </svg>
+        </span>
+        <span class="text-wrap">
+         <span class="label vi-roboto-bold">
+          Copy
+         </span>
+         <span class="sub">
+          Sao chép code đã chỉnh sửa
+         </span>
+        </span>
+       </button>
+      </div>
+     </div>
+     <div class="editor-wrap">
+      <div class="line-numbers" id="lineNumbers">
+      </div>
+      <div class="editor-pane" id="editorPane">
+       <pre aria-hidden="true" class="code-layer" id="highlightLayer"></pre>
+       <textarea class="code-input" id="codeInput" placeholder="Dán code của bạn vào đây" spellcheck="false"></textarea>
+      </div>
+     </div>
+     <div class="statusbar">
+      <div class="pill">
+       Ngôn ngữ:
+       <strong id="langLabel">
+        Chưa xác định
+       </strong>
+      </div>
+      <div class="pill">
+       Số dòng:
+       <strong id="lineCount">
+        1
+       </strong>
+      </div>
+      <div class="pill">
+       Ký tự:
+       <strong id="charCount">
+        0
+       </strong>
+      </div>
+      <div class="pill">
+       Cỡ chữ:
+       <strong id="fontSizeLabel">
+        16 px
+       </strong>
+      </div>
+      <div class="pill">
+       Tìm kiếm:
+       <strong id="searchCount">
+        0 kết quả
+       </strong>
+      </div>
+     </div>
+    </section>
+    <aside class="toolbar">
+     <div class="action-grid">
+     </div>
+     <div class="section-title">
+      Tìm kiếm
+     </div>
+     <div class="search-box">
+      <input id="searchInput" placeholder="Nhập nội dung cần tìm trong code" type="text"/>
+      <button class="search-btn vi-roboto-bold" id="findBtn" type="button">
+       Tìm kiếm nhanh
+      </button>
+     </div>
+     <section class="search-results">
+      <div class="search-results-head">
+       <span>
+        Danh sách kết quả
+       </span>
+       <div class="search-nav">
+        <strong id="resultSummary">
+         0 mục
+        </strong>
+        <span class="search-position" id="searchPosition">
+         0/0
+        </span>
+       </div>
+      </div>
+      <div class="results-list" id="resultsList">
+       <div class="empty-state">
+        Nhập từ khóa để xem danh sách các kết quả tìm kiếm. Cuộn được và bấm để nhảy tới đúng vị trí.
+       </div>
+      </div>
+     </section>
+    </aside>
+   </div>
+  </div>
+  <div class="toast" id="toast">
+  </div>
+  <script>
+   const codeInput = document.getElementById('codeInput');
+    const highlightLayer = document.getElementById('highlightLayer');
+    const lineNumbers = document.getElementById('lineNumbers');
+    const editorPane = document.getElementById('editorPane');
+    const pasteBtn = document.getElementById('pasteBtn');
+    const formatBtn = document.getElementById('formatBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const searchInput = document.getElementById('searchInput');
+    const findBtn = document.getElementById('findBtn');
+    const fontSizeSelect = document.getElementById('fontSizeSelect');
+    const langLabel = document.getElementById('langLabel');
+    const lineCount = document.getElementById('lineCount');
+    const charCount = document.getElementById('charCount');
+    const fontSizeLabel = document.getElementById('fontSizeLabel');
+    const searchCount = document.getElementById('searchCount');
+    const resultSummary = document.getElementById('resultSummary');
+    const searchPosition = document.getElementById('searchPosition');
+    const resultsList = document.getElementById('resultsList');
+    const toast = document.getElementById('toast');
+
+    const FONT_SIZE_OPTIONS = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
+    const searchState = {
+      query: '',
+      matches: [],
+      activeIndex: -1
+    };
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, success = true) {
+      toast.textContent = message;
+      toast.style.borderLeftColor = success ? 'var(--green)' : 'var(--red)';
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function detectLanguage(code) {
+      const text = code.trim();
+      if (!text) return 'Chưa xác định';
+      if (/^\s*[\[{][\s\S]*[\]}]\s*$/.test(text) && /"[^"]+"\s*:/.test(text)) return 'JSON';
+      if (/<!DOCTYPE html>|<html|<head|<body|<div|<script|<style/i.test(text)) return 'HTML';
+      if (/^\s*<\?xml\b/i.test(text) || /\sxmlns(?::[\w.-]+)?\s*=/.test(text)) return 'XML';
+      if (/^\s*<([A-Za-z_][\w:.-]*)(\s[^<>]*?)?>[\s\S]*<\/\1>\s*$/.test(text) || /^\s*<([A-Za-z_][\w:.-]*)(\s[^<>]*?)?\/?>/.test(text)) return 'XML';
+      if (/\b(using\s+System|namespace\s+\w+|Console\.(Write|WriteLine)|public\s+(class|static)|private\s+|protected\s+|string\s+\w+\s*=|static\s+void\s+Main)\b/.test(text)) return 'C#';
+      if (/function\s+\w+|const\s+|let\s+|=>|document\.|console\.|class\s+\w+/.test(text)) return 'JavaScript';
+      if (/\.[\w-]+\s*\{|#[\w-]+\s*\{|@media|:root/.test(text)) return 'CSS';
+      if (/def\s+\w+\(|import\s+\w+|print\(|from\s+\w+\s+import/.test(text)) return 'Python';
+      if (/SELECT\s+.+\s+FROM|INSERT\s+INTO|UPDATE\s+\w+/i.test(text)) return 'SQL';
+      return 'Mã nguồn';
+    }
+
+    function setEditorFontSize(size) {
+      const numericSize = Math.min(72, Math.max(8, Number(size) || 16));
+      const lineHeight = Math.max(20, Math.round(numericSize * 1.75));
+      document.documentElement.style.setProperty('--editor-font-size', `${numericSize}px`);
+      document.documentElement.style.setProperty('--editor-line-height', `${lineHeight}px`);
+      fontSizeSelect.value = String(numericSize);
+      fontSizeLabel.textContent = `${numericSize} px`;
+      localStorage.setItem('editorFontSize', String(numericSize));
+      syncScroll();
+      buildLineNumbers(codeInput.value);
+    }
+
+    function getStoredFontSize() {
+      const stored = Number(localStorage.getItem('editorFontSize'));
+      return FONT_SIZE_OPTIONS.includes(stored) ? stored : 16;
+    }
+
+    function buildLineNumbers(text) {
+      const total = Math.max(1, text.split('\n').length);
+      lineNumbers.innerHTML = Array.from({ length: total }, (_, i) => `<span>${i + 1}</span>`).join('');
+      lineCount.textContent = total;
+      charCount.textContent = text.length;
+      langLabel.textContent = detectLanguage(text);
+    }
+
+    function createTokenStore() {
+      const store = [];
+      return {
+        stash(html) {
+          const key = `___TOKEN_${store.length}___`;
+          store.push(html);
+          return key;
+        },
+        restore(text) {
+          return text.replace(/___TOKEN_(\d+)___/g, (_, index) => store[Number(index)] || '');
+        }
+      };
+    }
+
+    function wrapToken(className, value) {
+      return `<span class="${className}">${value}</span>`;
+    }
+
+    function formatHtmlTag(rawTag) {
+      if (/^<!DOCTYPE/i.test(rawTag)) {
+        return '<span class="token-important">&lt;!DOCTYPE</span> <span class="token-type">html</span><span class="token-bracket">&gt;</span>';
+      }
+
+      const store = createTokenStore();
+      let html = escapeHtml(rawTag);
+
+      html = html.replace(/(&lt;\/?)([a-zA-Z][\w:-]*)/g, (match, open, tagName) => {
+        return `${store.stash(wrapToken('token-bracket', open))}${store.stash(wrapToken('token-tag', tagName))}`;
+      });
+
+      html = html.replace(/([\w:@-]+)(=)(&quot;.*?&quot;|&#39;.*?&#39;)/g, (match, attr, operator, value) => {
+        return `${store.stash(wrapToken('token-attr', attr))}${store.stash(wrapToken('token-operator', operator))}${store.stash(wrapToken('token-string', value))}`;
+      });
+
+      html = html.replace(/(\/?&gt;)/g, (match) => store.stash(wrapToken('token-bracket', match)));
+      return store.restore(html);
+    }
+
+    function highlightCss(code) {
+      const store = createTokenStore();
+      let html = escapeHtml(code);
+
+      html = html.replace(/(\/\*[\s\S]*?\*\/)/g, (match) => store.stash(wrapToken('token-comment', match)));
+      html = html.replace(/(&quot;(?:\\.|[^&])*?&quot;|&#39;(?:\\.|[^&])*?&#39;)/g, (match) => store.stash(wrapToken('token-string', match)));
+      html = html.replace(/@[a-z-]+/gi, (match) => store.stash(wrapToken('token-important', match)));
+      html = html.replace(/([#.a-zA-Z_*:-][^{\n]*?)(\s*\{)/g, (match, selector, bracket) => {
+        return `${store.stash(wrapToken('token-selector', selector.trim()))}${store.stash(wrapToken('token-bracket', bracket))}`;
+      });
+      html = html.replace(/\b([a-z-]+)(\s*:)/gi, (match, prop, colon) => {
+        return `${store.stash(wrapToken('token-property', prop))}${store.stash(wrapToken('token-operator', colon))}`;
+      });
+      html = html.replace(/(\b(?:rgba?|hsla?|linear-gradient|radial-gradient|var|calc|min|max|clamp)\b)(?=\()/gi, (match) => store.stash(wrapToken('token-function', match)));
+      html = html.replace(/(#[0-9a-fA-F]{3,8}|\b\d+(?:\.\d+)?(?:px|em|rem|vh|vw|%|s|ms|deg|fr)?\b)/g, (match) => store.stash(wrapToken('token-number', match)));
+      html = html.replace(/!important/g, (match) => store.stash(wrapToken('token-important', match)));
+      html = html.replace(/([{}();:,])/g, (match) => store.stash(wrapToken(match === ':' ? 'token-operator' : 'token-bracket', match)));
+
+      return store.restore(html);
+    }
+
+    function highlightJs(code) {
+      const store = createTokenStore();
+      let html = escapeHtml(code);
+      const flowKeywords = new Set(['return', 'if', 'else', 'for', 'while', 'switch', 'case', 'break', 'continue', 'try', 'catch', 'finally', 'throw']);
+      const keywordSet = new Set(['const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while', 'switch', 'case', 'break', 'continue', 'try', 'catch', 'finally', 'class', 'new', 'async', 'await', 'import', 'from', 'export', 'default', 'true', 'false', 'null', 'undefined', 'this', 'typeof', 'instanceof', 'in', 'of', 'throw', 'extends', 'super', 'yield', 'void', 'delete']);
+
+      html = html.replace(/(\/\/.*?$|\/\*[\s\S]*?\*\/)/gm, (match) => store.stash(wrapToken('token-comment', match)));
+      html = html.replace(/(&quot;(?:\\.|[^&])*?&quot;|&#39;(?:\\.|[^&])*?&#39;|`(?:\\.|[^`])*?`)/g, (match) => store.stash(wrapToken('token-string', match)));
+      html = html.replace(/\b(function)(\s+)([A-Za-z_$][\w$]*)/g, (match, keyword, space, name) => `${store.stash(wrapToken('token-keyword', keyword))}${space}${store.stash(wrapToken('token-function', name))}`);
+      html = html.replace(/\b(class)(\s+)([A-Za-z_$][\w$]*)/g, (match, keyword, space, name) => `${store.stash(wrapToken('token-keyword', keyword))}${space}${store.stash(wrapToken('token-type', name))}`);
+      html = html.replace(/\b(new)(\s+)([A-Z][\w$]*)/g, (match, keyword, space, name) => `${store.stash(wrapToken('token-keyword', keyword))}${space}${store.stash(wrapToken('token-type', name))}`);
+      html = html.replace(/\b([A-Za-z_$][\w$]*)(?=\s*\()/g, (match) => {
+        if (keywordSet.has(match)) return match;
+        return store.stash(wrapToken(/^[A-Z]/.test(match) ? 'token-type' : 'token-function', match));
+      });
+      html = html.replace(/\b([A-Za-z_$][\w$]*)(?=\s*:)/g, (match) => keywordSet.has(match) ? match : store.stash(wrapToken('token-property', match)));
+      html = html.replace(/\b(true|false|null|undefined)\b/g, (match) => store.stash(wrapToken('token-boolean', match)));
+      html = html.replace(/\b(\d+(?:\.\d+)?(?:e[+\-]?\d+)?)\b/gi, (match) => store.stash(wrapToken('token-number', match)));
+      html = html.replace(/\b(const|let|var|function|return|if|else|for|while|switch|case|break|continue|try|catch|finally|class|new|async|await|import|from|export|default|this|typeof|instanceof|in|of|throw|extends|super|yield|void|delete)\b/g, (match) => {
+        return store.stash(wrapToken(flowKeywords.has(match) ? 'token-control' : 'token-keyword', match));
+      });
+      html = html.replace(/([{}()[\],;:+\-*/%=!<>|&.?])/g, (match) => store.stash(wrapToken(match === '.' ? 'token-operator' : 'token-bracket', match)));
+
+      return store.restore(html);
+    }
+
+    function highlightCSharp(code) {
+      const store = createTokenStore();
+      let html = escapeHtml(code);
+      const flowKeywords = new Set(['return', 'if', 'else', 'for', 'foreach', 'while', 'switch', 'case', 'break', 'continue', 'try', 'catch', 'finally', 'throw']);
+      const keywordSet = new Set(['using', 'namespace', 'class', 'public', 'private', 'protected', 'internal', 'static', 'void', 'new', 'return', 'if', 'else', 'for', 'foreach', 'while', 'switch', 'case', 'break', 'continue', 'try', 'catch', 'finally', 'throw', 'async', 'await', 'var', 'int', 'string', 'bool', 'double', 'decimal', 'float', 'long', 'short', 'byte', 'char', 'object', 'this', 'base', 'null', 'true', 'false']);
+
+      html = html.replace(/(\/\/.*?$|\/\*[\s\S]*?\*\/)/gm, (match) => store.stash(wrapToken('token-comment', match)));
+      html = html.replace(/(&quot;(?:\\.|[^&])*?&quot;|&#39;(?:\\.|[^&])*?&#39;|@&quot;[\s\S]*?&quot;)/g, (match) => store.stash(wrapToken('token-string', match)));
+      html = html.replace(/(\[[A-Za-z_][\w.]*\])/g, (match) => store.stash(wrapToken('token-decorator', match)));
+      html = html.replace(/\b(class|interface|enum|struct)(\s+)([A-Za-z_][\w]*)/g, (match, keyword, space, name) => `${store.stash(wrapToken('token-keyword', keyword))}${space}${store.stash(wrapToken('token-type', name))}`);
+      html = html.replace(/\b(new)(\s+)([A-Za-z_][\w]*)/g, (match, keyword, space, name) => `${store.stash(wrapToken('token-keyword', keyword))}${space}${store.stash(wrapToken('token-type', name))}`);
+      html = html.replace(/\b([A-Za-z_][\w]*)(?=\s*\()/g, (match) => {
+        if (keywordSet.has(match)) return match;
+        return store.stash(wrapToken(match === 'Console' ? 'token-type' : 'token-function', match));
+      });
+      html = html.replace(/\b(true|false|null)\b/g, (match) => store.stash(wrapToken('token-boolean', match)));
+      html = html.replace(/\b(\d+(?:\.\d+)?(?:m|f|d|u|l)?)\b/gi, (match) => store.stash(wrapToken('token-number', match)));
+      html = html.replace(/\b(using|namespace|class|public|private|protected|internal|static|void|new|return|if|else|for|foreach|while|switch|case|break|continue|try|catch|finally|throw|async|await|var|int|string|bool|double|decimal|float|long|short|byte|char|object|this|base)\b/g, (match) => {
+        return store.stash(wrapToken(flowKeywords.has(match) ? 'token-control' : 'token-keyword', match));
+      });
+      html = html.replace(/([{}()[\],;:+\-*/%=!<>|&.?])/g, (match) => store.stash(wrapToken(match === '.' ? 'token-operator' : 'token-bracket', match)));
+
+      return store.restore(html);
+    }
+
+    function highlightPython(code) {
+      const store = createTokenStore();
+      let html = escapeHtml(code);
+      const flowKeywords = new Set(['return', 'if', 'elif', 'else', 'for', 'while', 'try', 'except', 'finally', 'with', 'raise', 'break', 'continue']);
+      const keywordSet = new Set(['def', 'class', 'return', 'if', 'elif', 'else', 'for', 'while', 'try', 'except', 'finally', 'with', 'as', 'import', 'from', 'lambda', 'yield', 'pass', 'break', 'continue', 'True', 'False', 'None', 'and', 'or', 'not', 'in', 'is', 'raise', 'global', 'nonlocal', 'async', 'await']);
+
+      html = html.replace(/(#.*?$)/gm, (match) => store.stash(wrapToken('token-comment', match)));
+      html = html.replace(/(&quot;&quot;&quot;[\s\S]*?&quot;&quot;&quot;|&#39;&#39;&#39;[\s\S]*?&#39;&#39;&#39;|&quot;(?:\\.|[^&])*?&quot;|&#39;(?:\\.|[^&])*?&#39;)/g, (match) => store.stash(wrapToken('token-string', match)));
+      html = html.replace(/(@[A-Za-z_][\w.]*)/g, (match) => store.stash(wrapToken('token-decorator', match)));
+      html = html.replace(/\b(def)(\s+)([A-Za-z_][\w]*)/g, (match, keyword, space, name) => `${store.stash(wrapToken('token-keyword', keyword))}${space}${store.stash(wrapToken('token-function', name))}`);
+      html = html.replace(/\b(class)(\s+)([A-Za-z_][\w]*)/g, (match, keyword, space, name) => `${store.stash(wrapToken('token-keyword', keyword))}${space}${store.stash(wrapToken('token-type', name))}`);
+      html = html.replace(/\b([A-Za-z_][\w]*)(?=\s*\()/g, (match) => keywordSet.has(match) ? match : store.stash(wrapToken('token-function', match)));
+      html = html.replace(/\b(True|False|None)\b/g, (match) => store.stash(wrapToken('token-boolean', match)));
+      html = html.replace(/\b(\d+(?:\.\d+)?)\b/g, (match) => store.stash(wrapToken('token-number', match)));
+      html = html.replace(/\b(def|class|return|if|elif|else|for|while|try|except|finally|with|as|import|from|lambda|yield|pass|break|continue|and|or|not|in|is|raise|global|nonlocal|async|await)\b/g, (match) => {
+        return store.stash(wrapToken(flowKeywords.has(match) ? 'token-control' : 'token-keyword', match));
+      });
+      html = html.replace(/([{}()[\],;:+\-*/%=!<>|&.?])/g, (match) => store.stash(wrapToken(match === '.' ? 'token-operator' : 'token-bracket', match)));
+
+      return store.restore(html);
+    }
+
+    function highlightSql(code) {
+      const store = createTokenStore();
+      let html = escapeHtml(code);
+      const keywordSet = new Set(['SELECT', 'FROM', 'WHERE', 'INSERT', 'INTO', 'UPDATE', 'DELETE', 'JOIN', 'LEFT', 'RIGHT', 'INNER', 'OUTER', 'ON', 'GROUP', 'BY', 'ORDER', 'HAVING', 'LIMIT', 'OFFSET', 'AS', 'AND', 'OR', 'NOT', 'NULL', 'IS', 'IN', 'LIKE', 'CREATE', 'TABLE', 'ALTER', 'DROP', 'VALUES', 'SET', 'DISTINCT', 'COUNT', 'SUM', 'AVG', 'MIN', 'MAX']);
+
+      html = html.replace(/(--.*?$|\/\*[\s\S]*?\*\/)/gm, (match) => store.stash(wrapToken('token-comment', match)));
+      html = html.replace(/(&quot;(?:\\.|[^&])*?&quot;|&#39;(?:\\.|[^&])*?&#39;)/g, (match) => store.stash(wrapToken('token-string', match)));
+      html = html.replace(/\b(COUNT|SUM|AVG|MIN|MAX|COALESCE|NOW|DATEPART|CAST|CONVERT)\b/gi, (match) => store.stash(wrapToken('token-function', match)));
+      html = html.replace(/\b(true|false|null)\b/gi, (match) => store.stash(wrapToken('token-boolean', match)));
+      html = html.replace(/\b(\d+(?:\.\d+)?)\b/g, (match) => store.stash(wrapToken('token-number', match)));
+      html = html.replace(/\b(SELECT|FROM|WHERE|INSERT|INTO|UPDATE|DELETE|JOIN|LEFT|RIGHT|INNER|OUTER|ON|GROUP|BY|ORDER|HAVING|LIMIT|OFFSET|AS|AND|OR|NOT|NULL|IS|IN|LIKE|CREATE|TABLE|ALTER|DROP|VALUES|SET|DISTINCT)\b/gi, (match) => {
+        const upper = match.toUpperCase();
+        return store.stash(wrapToken(['WHERE', 'AND', 'OR', 'NOT', 'ON', 'HAVING'].includes(upper) ? 'token-control' : 'token-keyword', match));
+      });
+      html = html.replace(/([{}()[\],;:+\-*/%=!<>|&.?])/g, (match) => store.stash(wrapToken(match === '.' ? 'token-operator' : 'token-bracket', match)));
+
+      return store.restore(html);
+    }
+
+    function highlightJson(code) {
+      const store = createTokenStore();
+      let html = escapeHtml(code);
+
+      html = html.replace(/(&quot;[^&]*?&quot;)(\s*:)/g, (match, key, colon) => `${store.stash(wrapToken('token-property', key))}${store.stash(wrapToken('token-operator', colon))}`);
+      html = html.replace(/(:\s*)(&quot;[^&]*?&quot;)/g, (match, colon, value) => `${colon}${store.stash(wrapToken('token-string', value))}`);
+      html = html.replace(/\b(true|false|null)\b/g, (match) => store.stash(wrapToken('token-boolean', match)));
+      html = html.replace(/\b(\d+(?:\.\d+)?)\b/g, (match) => store.stash(wrapToken('token-number', match)));
+      html = html.replace(/([{}\[\],])/g, (match) => store.stash(wrapToken('token-bracket', match)));
+
+      return store.restore(html);
+    }
+
+    function highlightGeneric(code) {
+      const store = createTokenStore();
+      let html = escapeHtml(code);
+      const keywordSet = new Set(['function', 'class', 'return', 'if', 'else', 'for', 'while', 'switch', 'case', 'break', 'continue', 'try', 'catch', 'finally', 'const', 'let', 'var', 'def', 'import', 'from', 'export', 'public', 'private', 'protected', 'static', 'new', 'async', 'await', 'true', 'false', 'null', 'undefined']);
+
+      html = html.replace(/(\/\/.*?$|#.*?$|\/\*[\s\S]*?\*\/)/gm, (match) => store.stash(wrapToken('token-comment', match)));
+      html = html.replace(/(&quot;(?:\\.|[^&])*?&quot;|&#39;(?:\\.|[^&])*?&#39;|`(?:\\.|[^`])*?`)/g, (match) => store.stash(wrapToken('token-string', match)));
+      html = html.replace(/\b([A-Za-z_][\w]*)(?=\s*\()/g, (match) => keywordSet.has(match) ? match : store.stash(wrapToken(/^[A-Z]/.test(match) ? 'token-type' : 'token-function', match)));
+      html = html.replace(/\b(true|false|null|undefined)\b/g, (match) => store.stash(wrapToken('token-boolean', match)));
+      html = html.replace(/\b(\d+(?:\.\d+)?)\b/g, (match) => store.stash(wrapToken('token-number', match)));
+      html = html.replace(/\b(function|class|return|if|else|for|while|switch|case|break|continue|try|catch|finally|const|let|var|def|import|from|export|public|private|protected|static|new|async|await)\b/g, (match) => {
+        return store.stash(wrapToken(['return', 'if', 'else', 'for', 'while', 'switch', 'case', 'break', 'continue', 'try', 'catch', 'finally'].includes(match) ? 'token-control' : 'token-keyword', match));
+      });
+      html = html.replace(/([{}()[\],;:+\-*/%=!<>|&.?])/g, (match) => store.stash(wrapToken(match === '.' ? 'token-operator' : 'token-bracket', match)));
+
+      return store.restore(html);
+    }
+
+    function highlightHtml(code) {
+      const store = createTokenStore();
+      let html = code;
+
+      html = html.replace(/<!--([\s\S]*?)-->/g, (match) => store.stash(wrapToken('token-comment', escapeHtml(match))));
+
+      html = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, (fullMatch) => {
+        const openTagMatch = fullMatch.match(/^<[^>]+>/);
+        const closeTagMatch = fullMatch.match(/<\/[^>]+>\s*$/);
+        const openTag = openTagMatch ? openTagMatch[0] : '';
+        const closeTag = closeTagMatch ? closeTagMatch[0] : '';
+        const contentStart = openTag.length;
+        const contentEnd = closeTag ? fullMatch.length - closeTag.length : fullMatch.length;
+        const innerContent = fullMatch.slice(contentStart, contentEnd);
+        const innerHighlighter = /^<style/i.test(openTag) ? highlightCss : highlightJs;
+        return store.stash(`${formatHtmlTag(openTag)}${innerHighlighter(innerContent)}${formatHtmlTag(closeTag)}`);
+      });
+
+      html = escapeHtml(html);
+      html = html.replace(/(&lt;!DOCTYPE html&gt;)/gi, () => store.stash('<span class="token-important">&lt;!DOCTYPE</span> <span class="token-type">html</span><span class="token-bracket">&gt;</span>'));
+      html = html.replace(/(&lt;\/?[a-zA-Z][\w:-]*(?:\s+[^&<>]*?)?\/?&gt;)/g, (match) => store.stash(formatHtmlTag(match
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'"))));
+
+      return store.restore(html);
+    }
+
+    function injectEditorSearchHighlight(sourceHtml, code, match) {
+      if (!match || typeof match.lineIndex !== 'number' || typeof match.start !== 'number' || !match.length) {
+        return sourceHtml;
+      }
+
+      const lines = code.split('\n');
+      let startOffset = 0;
+      for (let i = 0; i < match.lineIndex; i += 1) {
+        startOffset += lines[i].length + 1;
+      }
+
+      startOffset += match.start;
+      const endOffset = startOffset + match.length;
+
+      let sourceIndex = 0;
+      let htmlIndex = 0;
+      let output = '';
+      let isWrapped = false;
+
+      while (htmlIndex < sourceHtml.length) {
+        if (sourceIndex === startOffset && !isWrapped) {
+          output += '<span class="match-highlight">';
+          isWrapped = true;
+        }
+
+        const char = sourceHtml[htmlIndex];
+
+        if (char === '<') {
+          const closeIndex = sourceHtml.indexOf('>', htmlIndex);
+          if (closeIndex === -1) break;
+          output += sourceHtml.slice(htmlIndex, closeIndex + 1);
+          htmlIndex = closeIndex + 1;
+          continue;
+        }
+
+        if (char === '&') {
+          const semiIndex = sourceHtml.indexOf(';', htmlIndex);
+          if (semiIndex !== -1) {
+            output += sourceHtml.slice(htmlIndex, semiIndex + 1);
+            htmlIndex = semiIndex + 1;
+            sourceIndex += 1;
+            if (sourceIndex === endOffset && isWrapped) {
+              output += '</span>';
+              isWrapped = false;
+            }
+            continue;
+          }
+        }
+
+        output += char;
+        htmlIndex += 1;
+        sourceIndex += 1;
+
+        if (sourceIndex === endOffset && isWrapped) {
+          output += '</span>';
+          isWrapped = false;
+        }
+      }
+
+      if (htmlIndex < sourceHtml.length) {
+        output += sourceHtml.slice(htmlIndex);
+      }
+
+      if (isWrapped) output += '</span>';
+      return output;
+    }
+
+    function highlightCode(code) {
+      const lang = detectLanguage(code);
+      let html = '';
+
+      if (!code) {
+        highlightLayer.innerHTML = '<span class="plain"> </span>';
+        return;
+      }
+
+      if (lang === 'HTML' || lang === 'XML') html = highlightHtml(code);
+      else if (lang === 'CSS') html = highlightCss(code);
+      else if (lang === 'C#') html = highlightCSharp(code);
+      else if (lang === 'JavaScript') html = highlightJs(code);
+      else if (lang === 'Python') html = highlightPython(code);
+      else if (lang === 'SQL') html = highlightSql(code);
+      else if (lang === 'JSON') html = highlightJson(code);
+      else html = highlightGeneric(code);
+
+      const activeMatch = searchState.matches[searchState.activeIndex] || null;
+      highlightLayer.innerHTML = injectEditorSearchHighlight(html, code, activeMatch);
+    }
+
+    function syncScroll() {
+      highlightLayer.scrollTop = codeInput.scrollTop;
+      highlightLayer.scrollLeft = codeInput.scrollLeft;
+      lineNumbers.scrollTop = codeInput.scrollTop;
+    }
+
+    function updateEditor(preserveActiveSearch = true) {
+      const value = codeInput.value;
+      buildLineNumbers(value);
+      highlightCode(value);
+      renderSearchResults(searchInput.value.trim(), preserveActiveSearch);
+      syncScroll();
+    }
+
+    function highlightMatches(text, query) {
+      if (!query) return escapeHtml(text);
+      const safe = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return escapeHtml(text).replace(new RegExp(safe, 'gi'), (match) => `<span class="match-highlight">${match}</span>`);
+    }
+
+    function calculateCursorOffset(lineIndex, columnIndex) {
+      const lines = codeInput.value.split('\n');
+      const before = lines.slice(0, lineIndex).join('\n');
+      return before.length + (lineIndex > 0 ? 1 : 0) + columnIndex;
+    }
+
+    function goToMatch(match) {
+      const selectionStart = calculateCursorOffset(match.lineIndex, match.start);
+      const selectionEnd = selectionStart + match.length;
+      codeInput.focus();
+      codeInput.setSelectionRange(selectionStart, selectionEnd);
+      const lineHeight = parseFloat(getComputedStyle(codeInput).lineHeight) || 28;
+      codeInput.scrollTop = Math.max(0, match.lineIndex * lineHeight - lineHeight * 2);
+      syncScroll();
+    }
+
+    function buildSnippet(text, start, length) {
+      const radius = 48;
+      const from = Math.max(0, start - radius);
+      const to = Math.min(text.length, start + length + radius);
+      let snippet = text.slice(from, to).trim();
+      if (!snippet) snippet = '(dòng trống)';
+      if (from > 0) snippet = `…${snippet}`;
+      if (to < text.length) snippet = `${snippet}…`;
+      return snippet;
+    }
+
+    function buildSearchMatches(query) {
+      const lines = codeInput.value.split('\n');
+      const safe = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(safe, 'gi');
+      const matches = [];
+
+      lines.forEach((line, lineIndex) => {
+        regex.lastIndex = 0;
+        let result;
+        while ((result = regex.exec(line)) !== null) {
+          const matchText = result[0];
+          matches.push({
+            line: lineIndex + 1,
+            lineIndex,
+            start: result.index,
+            length: matchText.length,
+            text: line,
+            snippet: buildSnippet(line, result.index, matchText.length)
+          });
+
+          if (matchText.length === 0) {
+            regex.lastIndex += 1;
+          }
+        }
+      });
+
+      return matches;
+    }
+
+    function updateSearchNavigation() {
+      const hasMatches = searchState.matches.length > 0;
+      searchPosition.textContent = hasMatches ? `${searchState.activeIndex + 1}/${searchState.matches.length}` : '0/0';
+    }
+
+    function scrollActiveResultIntoView() {
+      const activeItem = resultsList.querySelector('.result-item.active');
+      if (activeItem) {
+        activeItem.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    }
+
+    function updateActiveResultUI() {
+      resultsList.querySelectorAll('.result-item').forEach((item, index) => {
+        item.classList.toggle('active', index === searchState.activeIndex);
+      });
+      updateSearchNavigation();
+      scrollActiveResultIntoView();
+    }
+
+    function selectSearchMatch(index, focusEditor = true) {
+      if (!searchState.matches.length) return;
+      const normalizedIndex = (index + searchState.matches.length) % searchState.matches.length;
+      searchState.activeIndex = normalizedIndex;
+      updateActiveResultUI();
+      if (focusEditor) {
+        goToMatch(searchState.matches[normalizedIndex]);
+      }
+    }
+
+    function renderSearchResults(query, preserveActive = false) {
+      if (!query) {
+        searchState.query = '';
+        searchState.matches = [];
+        searchState.activeIndex = -1;
+        searchCount.textContent = '0 kết quả';
+        resultSummary.textContent = '0 mục';
+        resultsList.innerHTML = '<div class="empty-state">Nhập từ khóa để xem danh sách các kết quả tìm kiếm. Cuộn được và bấm để nhảy tới đúng vị trí.</div>';
+        updateSearchNavigation();
+        return;
+      }
+
+      const previousActive = preserveActive ? searchState.activeIndex : 0;
+      const matches = buildSearchMatches(query);
+
+      searchState.query = query;
+      searchState.matches = matches;
+      searchState.activeIndex = matches.length ? Math.min(Math.max(previousActive, 0), matches.length - 1) : -1;
+
+      searchCount.textContent = `${matches.length} kết quả`;
+      resultSummary.textContent = `${matches.length} mục`;
+
+      if (!matches.length) {
+        resultsList.innerHTML = '<div class="empty-state">Không tìm thấy kết quả phù hợp trong code hiện tại.</div>';
+        updateSearchNavigation();
+        return;
+      }
+
+      resultsList.innerHTML = matches.map((item, index) => `
+        <button class="result-item ${index === searchState.activeIndex ? 'active' : ''}" data-match-index="${index}" type="button">
+          <div class="result-line">Dòng ${item.line} · Kết quả ${index + 1}/${matches.length}</div>
+          <div class="result-snippet">${highlightMatches(item.snippet, query)}</div>
+          <div class="result-meta">Nhấn để nhảy tới đúng vị trí trong code</div>
+        </button>
+      `).join('');
+
+      resultsList.querySelectorAll('.result-item').forEach((item) => {
+        item.addEventListener('click', () => {
+          selectSearchMatch(Number(item.dataset.matchIndex));
+        });
+      });
+
+      updateSearchNavigation();
+    }
+
+    function normalizeBlankLines(text) {
+      return text
+        .replace(/\r\n/g, '\n')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    function splitStructuredCode(text, breakAfterSemicolon = true) {
+      const input = text.replace(/\r\n/g, '\n');
+      let output = '';
+      let state = 'normal';
+      let quote = '';
+
+      for (let index = 0; index < input.length; index += 1) {
+        const char = input[index];
+        const next = input[index + 1];
+
+        if (state === 'line-comment') {
+          output += char;
+          if (char === '\n') state = 'normal';
+          continue;
+        }
+
+        if (state === 'block-comment') {
+          output += char;
+          if (char === '*' && next === '/') {
+            output += '/';
+            index += 1;
+            state = 'normal';
+          }
+          continue;
+        }
+
+        if (state === 'string') {
+          output += char;
+          if (char === '\\') {
+            output += next || '';
+            index += 1;
+            continue;
+          }
+          if (char === quote) state = 'normal';
+          continue;
+        }
+
+        if (char === '/' && next === '/') {
+          output += '//';
+          index += 1;
+          state = 'line-comment';
+          continue;
+        }
+
+        if (char === '/' && next === '*') {
+          output += '/*';
+          index += 1;
+          state = 'block-comment';
+          continue;
+        }
+
+        if (char === "'" || char === '"' || char === '`') {
+          quote = char;
+          state = 'string';
+          output += char;
+          continue;
+        }
+
+        if (char === '{') {
+          output = output.replace(/[ \t]+$/g, '');
+          output += ' {\n';
+          continue;
+        }
+
+        if (char === '}') {
+          output = output.replace(/[ \t]+$/g, '');
+          output += '\n}\n';
+          continue;
+        }
+
+        if (breakAfterSemicolon && char === ';') {
+          output += ';\n';
+          continue;
+        }
+
+        output += char;
+      }
+
+      return output
+        .replace(/\n{3,}/g, '\n\n')
+        .replace(/^[ \t]+|[ \t]+$/gm, '');
+    }
+
+    function beautifyCss(text) {
+      const prepared = splitStructuredCode(text, true)
+        .replace(/\s*:\s*/g, ': ')
+        .replace(/,\s+/g, ', ')
+        .replace(/\s*\{\s*/g, ' {\n')
+        .replace(/;\n\s*}/g, '\n}');
+
+      const lines = prepared.split('\n');
+      let indent = 0;
+      const output = [];
+
+      lines.forEach((rawLine) => {
+        const line = rawLine.trim();
+        if (!line) return;
+        if (/^}/.test(line)) indent = Math.max(0, indent - 1);
+        output.push(`${'  '.repeat(indent)}${line}`);
+        if (line.endsWith('{')) indent += 1;
+      });
+
+      return normalizeBlankLines(output.join('\n'));
+    }
+
+    function beautifyJs(text) {
+      const prepared = splitStructuredCode(text, true)
+        .replace(/\)\s*\{/g, ') {')
+        .replace(/\belse\s*\{/g, 'else {')
+        .replace(/\bcatch\s*\(/g, 'catch (')
+        .replace(/\bif\s*\(/g, 'if (')
+        .replace(/\bfor\s*\(/g, 'for (')
+        .replace(/\bwhile\s*\(/g, 'while (')
+        .replace(/\bswitch\s*\(/g, 'switch (');
+
+      const lines = prepared.split('\n');
+      let indent = 0;
+      const output = [];
+
+      lines.forEach((rawLine) => {
+        const line = rawLine.trim();
+        if (!line) return;
+
+        if (/^(case\b|default:)/.test(line) || /^}/.test(line)) {
+          indent = Math.max(0, indent - 1);
+        }
+
+        output.push(`${'  '.repeat(indent)}${line}`);
+
+        if (line.endsWith('{') || /^(case\b|default:)/.test(line)) {
+          indent += 1;
+        }
+      });
+
+      return normalizeBlankLines(output.join('\n'));
+    }
+
+    function beautifyHtml(text) {
+      const placeholders = [];
+      const protectedHtml = text.replace(/<(script|style)\b([^>]*)>([\s\S]*?)<\/\1>/gi, (fullMatch, tagName, attributes, content) => {
+        const formatter = tagName.toLowerCase() === 'script' ? beautifyJs : beautifyCss;
+        const marker = `__PROTECTED_BLOCK_${placeholders.length}__`;
+        placeholders.push({
+          tagName,
+          attributes: attributes || '',
+          content: formatter(content)
+        });
+        return `\n${marker}\n`;
+      });
+
+      const tokens = protectedHtml
+        .replace(/>\s*</g, '>\n<')
+        .replace(/([^\n])(<\/?[^>]+>)/g, '$1\n$2')
+        .replace(/(<\/?[^>]+>)([^\n<])/g, '$1\n$2')
+        .split('\n')
+        .map((token) => token.trim())
+        .filter(Boolean);
+
+      let indent = 0;
+      const voidTags = /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/i;
+      const output = [];
+
+      tokens.forEach((token) => {
+        const protectedMatch = token.match(/^__PROTECTED_BLOCK_(\d+)__$/);
+        if (protectedMatch) {
+          const block = placeholders[Number(protectedMatch[1])];
+          output.push(`${'  '.repeat(indent)}<${block.tagName}${block.attributes}>`);
+          block.content.split('\n').forEach((line) => {
+            if (line.trim()) output.push(`${'  '.repeat(indent + 1)}${line}`);
+          });
+          output.push(`${'  '.repeat(indent)}</${block.tagName}>`);
+          return;
+        }
+
+        const isClosing = /^<\//.test(token);
+        const tagMatch = token.match(/^<\/?([a-zA-Z0-9-]+)/);
+        const tagName = tagMatch ? tagMatch[1] : '';
+        const isSelfClosing = /\/>$/.test(token) || /\?>$/.test(token) || voidTags.test(tagName) || /^<!/.test(token);
+        const openCloseSameLine = /^<([a-zA-Z0-9-]+)([^>]*)>.*<\/\1>$/.test(token);
+        const isHtmlTag = /^<[^>]+>$/.test(token);
+
+        if (isClosing) indent = Math.max(0, indent - 1);
+        output.push(`${'  '.repeat(indent)}${token}`);
+
+        if (isHtmlTag && !isClosing && !isSelfClosing && !openCloseSameLine) {
+          indent += 1;
+        }
+      });
+
+      return normalizeBlankLines(output.join('\n'));
+    }
+
+    function escapeXmlAttribute(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function escapeXmlText(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function serializeXmlNode(node, indentLevel = 0) {
+      const indent = '  '.repeat(indentLevel);
+
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const attrs = Array.from(node.attributes || []).map((attr) => ` ${attr.name}="${escapeXmlAttribute(attr.value)}"`).join('');
+        const children = Array.from(node.childNodes || []).filter((child) => {
+          return !(child.nodeType === Node.TEXT_NODE && !child.nodeValue.trim());
+        });
+
+        if (!children.length) {
+          return `${indent}<${node.nodeName}${attrs}/>`;
+        }
+
+        const hasElementLikeChild = children.some((child) => child.nodeType !== Node.TEXT_NODE);
+        const hasSingleTextChild = children.length === 1 && children[0].nodeType === Node.TEXT_NODE;
+
+        if (hasSingleTextChild && !hasElementLikeChild) {
+          const textContent = escapeXmlText(children[0].nodeValue.trim());
+          return `${indent}<${node.nodeName}${attrs}>${textContent}</${node.nodeName}>`;
+        }
+
+        const output = [`${indent}<${node.nodeName}${attrs}>`];
+        children.forEach((child) => {
+          const serialized = serializeXmlNode(child, indentLevel + 1);
+          if (serialized) output.push(serialized);
+        });
+        output.push(`${indent}</${node.nodeName}>`);
+        return output.join('\n');
+      }
+
+      if (node.nodeType === Node.TEXT_NODE) {
+        const value = node.nodeValue.trim();
+        return value ? `${indent}${escapeXmlText(value)}` : '';
+      }
+
+      if (node.nodeType === Node.CDATA_SECTION_NODE) {
+        return `${indent}<![CDATA[${node.nodeValue || ''}]]>`;
+      }
+
+      if (node.nodeType === Node.COMMENT_NODE) {
+        return `${indent}<!--${node.nodeValue || ''}-->`;
+      }
+
+      if (node.nodeType === Node.PROCESSING_INSTRUCTION_NODE) {
+        const data = node.nodeValue ? ` ${node.nodeValue}` : '';
+        return `${indent}<?${node.nodeName}${data}?>`;
+      }
+
+      return '';
+    }
+
+    function beautifyXml(text) {
+      const source = text.replace(/\r\n/g, '\n').trim();
+      const declarationMatch = source.match(/^<\?xml[\s\S]*?\?>/i);
+      const declaration = declarationMatch ? declarationMatch[0].trim() : '';
+      const body = declaration ? source.slice(declarationMatch[0].length).trim() : source;
+      const parser = new DOMParser();
+      const wrapped = `<__formatter_root__>${body}</__formatter_root__>`;
+      const doc = parser.parseFromString(wrapped, 'application/xml');
+      const parserError = doc.querySelector('parsererror');
+
+      if (parserError) {
+        return beautifyHtml(text);
+      }
+
+      const lines = [];
+      if (declaration) lines.push(declaration);
+
+      Array.from(doc.documentElement.childNodes || []).forEach((child) => {
+        const serialized = serializeXmlNode(child, 0);
+        if (serialized) lines.push(serialized);
+      });
+
+      return normalizeBlankLines(lines.join('\n'));
+    }
+
+    function beautifyCode(text) {
+      const lang = detectLanguage(text);
+      try {
+        if (lang === 'XML') return beautifyXml(text);
+        if (lang === 'HTML') return beautifyHtml(text);
+        if (lang === 'CSS') return beautifyCss(text);
+        if (lang === 'JavaScript') return beautifyJs(text);
+        return normalizeBlankLines(text);
+      } catch (error) {
+        console.error(error);
+        return normalizeBlankLines(text);
+      }
+    }
+
+    async function handlePaste() {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (!text) {
+          showToast('Clipboard đang trống.', false);
+          return;
+        }
+        codeInput.value = text;
+        updateEditor(false);
+        showToast('Đã dán code từ clipboard.');
+      } catch (error) {
+        showToast('Không thể đọc clipboard. Hãy cho phép quyền truy cập.', false);
+      }
+    }
+
+    async function handleCopy() {
+      try {
+        await navigator.clipboard.writeText(codeInput.value);
+        showToast('Đã copy code vào clipboard.');
+      } catch (error) {
+        showToast('Không thể copy tự động. Hãy thử lại.', false);
+      }
+    }
+
+    function handleClear() {
+      if (!codeInput.value.trim()) {
+        codeInput.focus();
+        showToast('Board đang trống.', false);
+        return;
+      }
+
+      codeInput.value = '';
+      updateEditor(false);
+      codeInput.focus();
+      showToast('Đã xóa sạch code trong board.');
+    }
+
+    function moveCaretToTopLeft() {
+      codeInput.focus();
+      codeInput.setSelectionRange(0, 0);
+      codeInput.scrollTop = 0;
+      codeInput.scrollLeft = 0;
+      highlightLayer.scrollTop = 0;
+      highlightLayer.scrollLeft = 0;
+      lineNumbers.scrollTop = 0;
+      if (editorPane) {
+        editorPane.scrollTop = 0;
+        editorPane.scrollLeft = 0;
+      }
+      syncScroll();
+    }
+
+    function handleFormat() {
+      if (!codeInput.value.trim()) {
+        showToast('Chưa có code để làm đẹp.', false);
+        return;
+      }
+
+      const originalText = codeInput.value;
+      const formattedText = beautifyCode(originalText);
+      codeInput.value = formattedText;
+      updateEditor(true);
+      moveCaretToTopLeft();
+      showToast(formattedText === originalText ? 'Triển! done nhé.' : 'Đã Triển! và làm đẹp code.');
+    }
+
+    function handleSearchSubmit() {
+      const query = searchInput.value.trim();
+      renderSearchResults(query, false);
+      if (searchState.matches.length) {
+        selectSearchMatch(0);
+      }
+    }
+
+    pasteBtn.addEventListener('click', handlePaste);
+    clearBtn.addEventListener('click', handleClear);
+    copyBtn.addEventListener('click', handleCopy);
+    formatBtn.addEventListener('click', handleFormat);
+
+    codeInput.addEventListener('input', () => updateEditor(true));
+    codeInput.addEventListener('scroll', syncScroll);
+    fontSizeSelect.addEventListener('change', (event) => setEditorFontSize(event.target.value));
+
+    searchInput.addEventListener('input', (event) => {
+      renderSearchResults(event.target.value.trim(), false);
+    });
+
+    findBtn.addEventListener('click', handleSearchSubmit);
+
+    searchInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        if (event.shiftKey) {
+          selectSearchMatch(searchState.activeIndex - 1);
+        } else if (searchState.matches.length) {
+          selectSearchMatch(searchState.activeIndex + 1);
+        } else {
+          handleSearchSubmit();
+        }
+      }
+      if (event.key === 'ArrowDown' && searchState.matches.length) {
+        event.preventDefault();
+        selectSearchMatch(searchState.activeIndex + 1);
+      }
+      if (event.key === 'ArrowUp' && searchState.matches.length) {
+        event.preventDefault();
+        selectSearchMatch(searchState.activeIndex - 1);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'f') {
+        event.preventDefault();
+        handleFormat();
+      }
+
+      if ((event.key === 'F3' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'g')) && searchState.matches.length) {
+        event.preventDefault();
+        selectSearchMatch(event.shiftKey ? searchState.activeIndex - 1 : searchState.activeIndex + 1);
+      }
+    });
+
+    setEditorFontSize(getStoredFontSize());
+    updateEditor(false);
+  </script>
+ </body>
+</html>
